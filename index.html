@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Jeep Felice · Estúdio</title>
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:block;src:url(resources/fonts/b400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:block;src:url(resources/fonts/b500.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:block;src:url(resources/fonts/b600.woff2) format('woff2')}
+@font-face{font-family:'BarlowC';font-weight:300;font-style:normal;font-display:block;src:url(resources/fonts/c300.woff2) format('woff2')}
+@font-face{font-family:'BarlowC';font-weight:500;font-style:normal;font-display:block;src:url(resources/fonts/c500.woff2) format('woff2')}
+@font-face{font-family:'BarlowC';font-weight:700;font-style:normal;font-display:block;src:url(resources/fonts/c700.woff2) format('woff2')}
+@font-face{font-family:'BarlowC';font-weight:800;font-style:normal;font-display:block;src:url(resources/fonts/c800.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{cursor:none;-webkit-font-smoothing:antialiased;color:#f4f2ee;font-family:'Barlow',Arial,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#0b0d0e}
+.abs{position:absolute}
+/* ---------- cenário (estúdio) ---------- */
+.wall{position:absolute;left:0;top:0;width:1920px;height:1080px;
+ background:radial-gradient(ellipse 70% 60% at 62% 34%,#262a2d 0%,#15181a 55%,#0a0b0c 100%)}
+.tint{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 1.6s ease;will-change:opacity}
+.tint.on{opacity:1}
+.floor{position:absolute;left:0;top:812px;width:1920px;height:268px;
+ background:linear-gradient(180deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.025) 18%,rgba(0,0,0,0) 60%),
+ radial-gradient(ellipse 42% 70% at 65% 0,rgba(255,255,255,.10),rgba(255,255,255,0) 70%)}
+.horizon{position:absolute;left:0;top:812px;width:1920px;height:2px;
+ background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16) 45%,rgba(255,255,255,.16) 80%,rgba(255,255,255,0))}
+.vig{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;
+ background:radial-gradient(ellipse 85% 85% at 55% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.55) 100%)}
+.ghost{position:absolute;right:-30px;top:96px;white-space:nowrap;font-family:'BarlowC',Arial,sans-serif;font-weight:800;
+ font-size:400px;line-height:1;letter-spacing:-.01em;text-transform:uppercase;color:transparent;
+ -webkit-text-stroke:2px rgba(255,255,255,.075);transition:opacity .9s ease;will-change:transform,opacity;
+ animation:drift 46s linear infinite alternate}
+.ghost.off{opacity:0}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-160px,0,0)}}
+/* ---------- carro ---------- */
+.slot{position:absolute;opacity:0;will-change:transform,opacity;transform:translate3d(0,0,0)}
+.slot img{position:absolute;left:0;display:block}
+.slot .car{bottom:0}
+.slot .ref{top:100%;transform:scaleY(-1);opacity:.2;
+ -webkit-mask-image:linear-gradient(0deg,rgba(0,0,0,1) 0,rgba(0,0,0,0) 38%);mask-image:linear-gradient(0deg,rgba(0,0,0,1) 0,rgba(0,0,0,0) 38%)}
+.slot .shd{position:absolute;left:-4%;width:108%;height:64px;bottom:-30px;
+ background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.62),rgba(0,0,0,0) 72%)}
+.slot.show{opacity:1}
+.slot.fadein{opacity:1;transition:opacity 1.25s ease}
+.slot.enter0{opacity:0;transform:translate3d(320px,0,0);transition:none}
+.slot.enter{opacity:1;transform:translate3d(0,0,0);transition:transform 1.6s cubic-bezier(.16,1,.3,1),opacity 1.1s ease}
+.slot.glide0{opacity:0;transform:translate3d(520px,0,0);transition:none}
+.slot.glide{opacity:1;transform:translate3d(0,0,0);transition:transform 3.2s cubic-bezier(.12,.9,.25,1),opacity 1.4s ease}
+.slot.exit{opacity:0;transform:translate3d(-300px,0,0);transition:transform 1s cubic-bezier(.55,0,.8,.2),opacity .8s ease}
+.slot.fadeout{opacity:0;transition:opacity .9s ease}
+/* ---------- topo ---------- */
+header{position:absolute;left:96px;right:96px;top:46px;height:60px}
+.brand{position:absolute;left:0;top:6px;height:48px;white-space:nowrap}
+.brand img{height:46px;width:auto;vertical-align:middle}
+.brand i{display:inline-block;width:2px;height:34px;background:rgba(255,255,255,.35);margin:0 20px 0 18px;vertical-align:middle}
+.brand b{font-family:'BarlowC',Arial,sans-serif;font-weight:500;font-size:34px;letter-spacing:.34em;vertical-align:middle}
+nav{position:absolute;left:470px;top:16px;white-space:nowrap}
+nav span{display:inline-block;position:relative;margin:0 14px;font-family:'BarlowC',Arial,sans-serif;font-weight:500;font-size:22px;
+ letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.38);transition:color .8s ease;padding-bottom:10px}
+nav span:after{content:'';position:absolute;left:0;right:.2em;bottom:0;height:3px;background:#f2c14e;transform:scaleX(0);
+ transform-origin:0 50%;transition:transform .9s cubic-bezier(.16,1,.3,1)}
+nav span.on{color:#fff}
+nav span.on:after{transform:scaleX(1)}
+.clock{position:absolute;right:0;top:4px;text-align:right;font-family:'BarlowC',Arial,sans-serif}
+.clock b{display:block;font-weight:700;font-size:40px;line-height:1;letter-spacing:.04em}
+.clock small{display:block;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:4px}
+/* ---------- painéis de texto ---------- */
+.panel{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:opacity .55s ease}
+.panel.out{opacity:0}
+.rv{animation:rise 1s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translate3d(0,30px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.eyebrow{font-family:'BarlowC',Arial,sans-serif;font-weight:500;font-size:26px;letter-spacing:.32em;text-transform:uppercase;color:#f2c14e}
+.ttl{font-family:'BarlowC',Arial,sans-serif;font-weight:700;text-transform:uppercase;line-height:.9;letter-spacing:-.005em;margin-top:14px}
+.motor{font-size:30px;font-weight:500;color:rgba(255,255,255,.78);margin-top:20px}
+.chips{margin-top:22px;height:44px;white-space:nowrap}
+.chip{display:inline-block;height:42px;line-height:40px;padding:0 18px;border:1.5px solid rgba(255,255,255,.32);border-radius:21px;
+ font-size:21px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-right:10px;color:rgba(255,255,255,.88)}
+.chip.y{border-color:#f2c14e;color:#f2c14e}
+.specs{margin-top:34px;width:620px;font-size:0}
+.spec{display:inline-block;width:300px;vertical-align:top;margin-bottom:26px;border-left:3px solid rgba(255,255,255,.18);padding-left:18px}
+.spec:nth-child(odd){margin-right:20px}
+.spec b{font-family:'BarlowC',Arial,sans-serif;font-weight:700;font-size:66px;line-height:.95;color:#fff}
+.spec b small{font-size:28px;font-weight:500;margin-left:6px;color:rgba(255,255,255,.7)}
+.spec span{display:block;font-size:19px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:8px}
+.price{margin-top:8px}
+.price span{display:block;font-size:19px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.price b{font-family:'BarlowC',Arial,sans-serif;font-weight:700;font-size:72px;line-height:1;color:#fff}
+.price b small{font-size:32px;font-weight:500;margin-right:8px;color:rgba(255,255,255,.75)}
+/* cores */
+.cbar{position:absolute;left:640px;width:1220px;top:900px;text-align:center;transition:opacity .6s ease}
+.cbar.off{opacity:0}
+.cname{height:64px;white-space:nowrap}
+.cname b{display:inline-block;font-family:'BarlowC',Arial,sans-serif;font-weight:700;font-size:56px;line-height:64px;letter-spacing:.04em;
+ text-transform:uppercase;transition:opacity .35s ease,transform .35s ease}
+.cname b.swap{opacity:0;transform:translate3d(0,10px,0)}
+.cname em{display:inline-block;font-style:normal;font-size:20px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+ color:rgba(255,255,255,.62);border:1.5px solid rgba(255,255,255,.3);border-radius:16px;padding:4px 12px;margin-left:16px;vertical-align:14px;
+ transition:opacity .35s ease}
+.cname em.hide{opacity:0}
+.sw{margin-top:16px;height:56px;white-space:nowrap}
+.sw i{display:inline-block;width:40px;height:40px;border-radius:50%;margin:8px 13px;border:2px solid rgba(255,255,255,.28);
+ transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s ease;vertical-align:middle}
+.sw i.on{transform:scale(1.32);box-shadow:0 0 0 4px #0d0f10,0 0 0 6px #fff}
+.ccount{position:absolute;right:0;top:20px;font-size:19px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+/* abertura de modelo */
+.big{font-family:'BarlowC',Arial,sans-serif;font-weight:800;text-transform:uppercase;font-size:290px;line-height:.86;letter-spacing:-.01em;
+ white-space:nowrap;overflow:hidden;padding-top:10px}
+.big span{display:inline-block;animation:up 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes up{from{transform:translate3d(0,105%,0)}to{transform:translate3d(0,0,0)}}
+.tag{font-size:44px;font-weight:500;line-height:1.18;color:rgba(255,255,255,.86);width:640px}
+.vlist{margin-top:30px;width:620px}
+.vlist span{display:inline-block;font-family:'BarlowC',Arial,sans-serif;font-weight:500;font-size:28px;letter-spacing:.1em;text-transform:uppercase;
+ color:rgba(255,255,255,.7);margin:0 22px 12px 0}
+.vlist span:before{content:'';display:inline-block;width:14px;height:3px;background:#f2c14e;margin-right:10px;vertical-align:8px}
+.from{margin-top:30px;font-size:24px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.from b{display:block;font-family:'BarlowC',Arial,sans-serif;font-size:64px;letter-spacing:0;color:#fff;margin-top:4px}
+.idx{font-family:'BarlowC',Arial,sans-serif;font-weight:300;font-size:40px;letter-spacing:.1em;color:rgba(255,255,255,.5)}
+.idx b{font-weight:700;color:#fff}
+/* acessórios */
+.acard{position:absolute;left:110px;top:228px;width:1010px;height:568px;border-radius:26px;background:#111;overflow:hidden;
+ box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.acard img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;animation:kb 9s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.aname{font-family:'BarlowC',Arial,sans-serif;font-weight:700;font-size:88px;line-height:.92;text-transform:uppercase;margin-top:16px;width:660px}
+.afor{margin-top:30px;width:660px}
+.afor span{display:block;font-size:19px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:10px}
+.afor b{font-size:30px;font-weight:600;color:#fff;line-height:1.3}
+.afor b.y{color:#f2c14e}
+.adesc{font-size:30px;line-height:1.35;margin-top:28px;color:rgba(255,255,255,.78);width:660px}
+.cell{position:absolute;width:380px;height:262px;border-radius:20px;overflow:hidden;background:#111;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+/* encerramento */
+.svc{margin-top:40px;width:900px;font-size:0}
+.svc span{display:inline-block;width:440px;font-size:34px;font-weight:600;margin-bottom:20px;color:rgba(255,255,255,.9)}
+.svc span:before{content:'';display:inline-block;width:22px;height:4px;background:#f2c14e;margin-right:16px;vertical-align:10px}
+.addr{margin-top:34px;font-size:30px;line-height:1.45;color:rgba(255,255,255,.72)}
+.addr b{color:#fff;font-size:44px;font-family:'BarlowC',Arial,sans-serif;letter-spacing:.04em}
+.qr{position:absolute;left:1290px;top:300px;width:440px;padding:40px;border-radius:28px;background:#f4f2ee;color:#101213;text-align:center}
+.qr svg{width:360px;height:360px;display:block}
+.qr p{font-size:26px;font-weight:600;margin-top:22px;line-height:1.25}
+.qr small{display:block;font-size:20px;color:#55585a;margin-top:6px;font-weight:500}
+/* rodapé */
+.legal{position:absolute;left:96px;bottom:22px;font-size:15px;color:rgba(255,255,255,.4);letter-spacing:.02em}
+.prog{position:absolute;left:0;bottom:0;width:1920px;height:5px;background:rgba(255,255,255,.06)}
+.prog i{position:absolute;left:0;top:0;width:100%;height:100%;background:#f2c14e;transform-origin:0 50%;transform:scaleX(0)}
+#hint{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:14px 26px;border-radius:30px;background:rgba(0,0,0,.6);
+ font-size:22px;color:rgba(255,255,255,.85);transition:opacity 1s ease}
+#hint.off{opacity:0}
+#boot{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#0b0d0e;transition:opacity 1.2s ease;z-index:50}
+#boot.off{opacity:0}
+#boot div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-family:'BarlowC',Arial,sans-serif;
+ font-size:26px;letter-spacing:.3em;color:rgba(255,255,255,.55)}
+#boot img{height:64px;display:block;margin:0 auto 24px}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="wall"></div>
+ <div class="tint" id="t0"></div><div class="tint" id="t1"></div>
+ <div class="ghost off" id="ghost"></div>
+ <div class="floor"></div><div class="horizon"></div>
+ <div id="cars"><div class="slot" id="s0"></div><div class="slot" id="s1"></div></div>
+ <div class="vig"></div>
+ <div id="panels"></div>
+ <div class="cbar off" id="cbar"><div class="cname"><b id="cn"></b><em id="ct" class="hide">teto preto</em></div><div class="sw" id="sw"></div></div>
+ <header><div class="brand"><img src="" data-logo alt="Jeep"><i></i><b>FELICE</b></div><nav id="nav"></nav>
+  <div class="clock"><b id="clk">--:--</b><small id="city"></small></div></header>
+ <div class="legal" id="legal"></div>
+ <div class="prog"><i id="pb"></i></div>
+ <div id="hint">Pressione OK ou clique para tela cheia</div>
+ <div id="boot"><div><img src="" data-logo alt="">CARREGANDO</div></div>
+</div>
+<script>window.DADOS={"models":[{"id":"avenger","n":"Avenger","tag":"O Jeep compacto, híbrido e feito para a cidade.","v":[{"id":"6571DB0","n":"Altitude T200 MHEV CVT","p":119990.0,"y":"2027","motor":"T200 1.0 Turbo Flex","hyb":true,"diesel":false,"t":"Altitude","chips":["Híbrido MHEV"],"sp":[["Potência","116","cv"],["Torque","20,4","kgfm"],["Câmbio · tração","CVT · 4x2",""],["Porta-malas","364","L"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6571DB0_533.webp"},{"n":"Branco Snow","roof":false,"h":"#f1f1ee","img":"car/6571DB0_240.webp"},{"n":"Cinza Concrete","roof":false,"h":"#a9aaa8","img":"car/6571DB0_861.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/6571DB0_310.webp"},{"n":"Vermelho Sunset","roof":false,"h":"#a8302b","img":"car/6571DB0_120.webp"}],"sz":[1354,760]},{"id":"6571HB0","n":"Longitude T200 MHEV CVT","p":137990.0,"y":"2027","motor":"T200 1.0 Turbo Flex","hyb":true,"diesel":false,"t":"Longitude","chips":["Híbrido MHEV"],"sp":[["Potência","116","cv"],["Torque","20,4","kgfm"],["Câmbio · tração","CVT · 4x2",""],["Porta-malas","364","L"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6571HB0_533.webp"},{"n":"Branco Snow","roof":false,"h":"#f1f1ee","img":"car/6571HB0_240.webp"},{"n":"Vermelho Sunset","roof":false,"h":"#a8302b","img":"car/6571HB0_120.webp"},{"n":"Verde Boreal","roof":false,"h":"#8f9a45","img":"car/6571HB0_140.webp"},{"n":"Cinza Concrete","roof":false,"h":"#a9aaa8","img":"car/6571HB0_861.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/6571HB0_310.webp"}],"sz":[1335,760]},{"id":"6571PB0","n":"Limited T200 MHEV CVT","p":147990.0,"y":"2027","motor":"T200 1.0 Turbo Flex","hyb":true,"diesel":false,"t":"Limited","chips":["Híbrido MHEV"],"sp":[["Potência","116","cv"],["Torque","20,4","kgfm"],["Câmbio · tração","CVT · 4x2",""],["Porta-malas","364","L"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6571PB0_533.webp"},{"n":"Branco Snow","roof":true,"h":"#f1f1ee","img":"car/6571PB0_214.webp"},{"n":"Cinza Concrete","roof":true,"h":"#a9aaa8","img":"car/6571PB0_343.webp"},{"n":"Verde Boreal","roof":true,"h":"#8f9a45","img":"car/6571PB0_829.webp"},{"n":"Vermelho Sunset","roof":true,"h":"#a8302b","img":"car/6571PB0_827.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6571PB0_830.webp"}],"sz":[1335,760]}],"side":"car/avenger_lado.webp","sideSz":[1599,700],"featVer":"Longitude T200 MHEV CVT","featCor":"Verde Boreal","featHex":"#8f9a45"},{"id":"renegade","n":"Renegade","tag":"O ícone que abriu caminho, agora com versões híbridas.","v":[{"id":"6111CH2","n":"Altitude T270 4x2","p":129990.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":false,"diesel":false,"t":"Altitude","chips":[],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,0","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6111CH2_852.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6111CH2_642.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6111CH2_752.webp"},{"n":"Verde Recon","roof":true,"h":"#4d523a","img":"car/6111CH2_617.webp"},{"n":"Sting Gray","roof":true,"h":"#7d818a","img":"car/6111CH2_264.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6111CH2_107.webp"}],"sz":[1248,760]},{"id":"6111DH2","n":"Longitude T270 4x2","p":155690.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":false,"diesel":false,"t":"Longitude","chips":[],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,0","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6111DH2_852.webp"},{"n":"Azul Jazz","roof":false,"h":"#1c3364","img":"car/6111DH2_345.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/6111DH2_847.webp"},{"n":"Sting Gray","roof":false,"h":"#7d818a","img":"car/6111DH2_503.webp"},{"n":"Branco Polar","roof":false,"h":"#f1f1ee","img":"car/6111DH2_742.webp"}],"sz":[1249,760]},{"id":"6111D02","n":"Longitude T270 MHEV 4x2","p":158690.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":true,"diesel":false,"t":"Longitude MHEV","chips":["Híbrido MHEV"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,0","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6111D02_852.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/6111D02_847.webp"},{"n":"Azul Jazz","roof":false,"h":"#1c3364","img":"car/6111D02_345.webp"},{"n":"Sting Gray","roof":false,"h":"#7d818a","img":"car/6111D02_503.webp"},{"n":"Branco Polar","roof":false,"h":"#f1f1ee","img":"car/6111D02_742.webp"}],"sz":[1248,760]},{"id":"6111F02","n":"Sahara T270 MHEV 4x2","p":175990.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":true,"diesel":false,"t":"Sahara","chips":["Híbrido MHEV"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,0","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6111F02_852.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6111F02_752.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6111F02_642.webp"},{"n":"Slash Gold","roof":true,"h":"#bcae95","img":"car/6111F02_362.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6111F02_107.webp"}],"sz":[1248,760]},{"id":"6111TA2","n":"Willys T270 4x4","p":189490.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":false,"diesel":false,"t":"Willys","chips":["Tração 4x4"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT9 · 4x4",""],["0 a 100 km/h","9,9","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6111TA2_852.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6111TA2_752.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6111TA2_642.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6111TA2_107.webp"},{"n":"Verde Recon","roof":true,"h":"#4d523a","img":"car/6111TA2_617.webp"},{"n":"Sting Gray","roof":true,"h":"#7d818a","img":"car/6111TA2_264.webp"}],"sz":[1248,760]}],"side":"car/renegade_lado.webp","sideSz":[1467,700],"featVer":"Willys T270 4x4","featCor":"Verde Recon","featHex":"#4d523a"},{"id":"compass","n":"Compass","tag":"Conforto, tecnologia e força no equilíbrio certo.","v":[{"id":"675CA21","n":"Sport Flex","p":174990.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":false,"diesel":false,"t":"Sport","chips":[],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,6","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/675CA21_852.webp"},{"n":"Azul Jazz","roof":false,"h":"#1c3364","img":"car/675CA21_345.webp"},{"n":"Prata Billet","roof":false,"h":"#a4a9ad","img":"car/675CA21_097.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/675CA21_847.webp"},{"n":"Branco Polar","roof":false,"h":"#f1f1ee","img":"car/675CA21_742.webp"}],"sz":[1368,760]},{"id":"675CD21","n":"Longitude Flex","p":199990.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":false,"diesel":false,"t":"Longitude","chips":[],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,8","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/675CD21_852.webp"},{"n":"Azul Jazz","roof":false,"h":"#1c3364","img":"car/675CD21_345.webp"},{"n":"Prata Billet","roof":false,"h":"#a4a9ad","img":"car/675CD21_097.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/675CD21_847.webp"},{"n":"Sting Gray","roof":false,"h":"#7d818a","img":"car/675CD21_503.webp"},{"n":"Slash Gold","roof":false,"h":"#bcae95","img":"car/675CD21_366.webp"},{"n":"Branco Polar","roof":false,"h":"#f1f1ee","img":"car/675CD21_742.webp"}],"sz":[1368,760]},{"id":"675CD01","n":"Longitude Night Eagle MHEV","p":206990.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":true,"diesel":false,"t":"Longitude Night Eagle","chips":["Híbrido MHEV"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,8","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/675CD01_852.webp"},{"n":"Azul Jazz","roof":false,"h":"#1c3364","img":"car/675CD01_345.webp"},{"n":"Cinza Granite","roof":false,"h":"#5f6062","img":"car/675CD01_847.webp"},{"n":"Prata Billet","roof":false,"h":"#a4a9ad","img":"car/675CD01_097.webp"},{"n":"Sting Gray","roof":false,"h":"#7d818a","img":"car/675CD01_503.webp"},{"n":"Slash Gold","roof":false,"h":"#bcae95","img":"car/675CD01_366.webp"},{"n":"Branco Polar","roof":false,"h":"#f1f1ee","img":"car/675CD01_742.webp"}],"sz":[1368,760]},{"id":"675CJ01","n":"Série S MHEV","p":233990.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":true,"diesel":false,"t":"Série S","chips":["Híbrido MHEV"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["0 a 100 km/h","9,8","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/675CJ01_852.webp"},{"n":"Slash Gold","roof":true,"h":"#bcae95","img":"car/675CJ01_362.webp"},{"n":"Sting Gray","roof":true,"h":"#7d818a","img":"car/675CJ01_264.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/675CJ01_107.webp"}],"sz":[1368,760]},{"id":"6751LZ1","n":"Blackhawk Hurricane","p":278990.0,"y":"2027","motor":"Hurricane 2.0 Turbo Flex","hyb":false,"diesel":false,"t":"Blackhawk","chips":["Tração 4x4"],"sp":[["Potência","272","cv"],["Torque","40,8","kgfm"],["Câmbio · tração","AT9 · 4x4",""],["0 a 100 km/h","6,3","s"]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6751LZ1_852.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6751LZ1_642.webp"},{"n":"Sting Gray","roof":true,"h":"#7d818a","img":"car/6751LZ1_264.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6751LZ1_107.webp"}],"sz":[1368,760]}],"side":"car/compass_lado.webp","sideSz":[1529,700],"featVer":"Blackhawk Hurricane","featCor":"Sting Gray","featHex":"#7d818a"},{"id":"commander","n":"Commander","tag":"Grande por fora, grandioso por dentro. Até 7 lugares.","v":[{"id":"6711AJ1","n":"Longitude T270 7 lugares","p":228790.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":false,"diesel":false,"t":"Longitude","chips":["7 lugares"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["Lugares","7",""]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6711AJ1_852.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6711AJ1_752.webp"},{"n":"Prata Billet","roof":true,"h":"#a4a9ad","img":"car/6711AJ1_474.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6711AJ1_642.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6711AJ1_107.webp"}],"sz":[1481,760]},{"id":"6711B01","n":"Limited T270 MHEV","p":255690.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":true,"diesel":false,"t":"Limited","chips":["Híbrido MHEV","7 lugares"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["Lugares","7",""]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6711B01_852.webp"},{"n":"Prata Billet","roof":true,"h":"#a4a9ad","img":"car/6711B01_474.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6711B01_642.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6711B01_752.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6711B01_107.webp"},{"n":"Slash Gold","roof":true,"h":"#bcae95","img":"car/6711B01_362.webp"}],"sz":[1481,760]},{"id":"6711C01","n":"Overland T270 MHEV","p":283790.0,"y":"2027","motor":"T270 1.3 Turbo Flex","hyb":true,"diesel":false,"t":"Overland","chips":["Híbrido MHEV","7 lugares"],"sp":[["Potência","176","cv"],["Torque","27,5","kgfm"],["Câmbio · tração","AT6 · 4x2",""],["Lugares","7",""]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6711C01_852.webp"},{"n":"Prata Billet","roof":true,"h":"#a4a9ad","img":"car/6711C01_474.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6711C01_752.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6711C01_642.webp"},{"n":"Slash Gold","roof":true,"h":"#bcae95","img":"car/6711C01_362.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6711C01_107.webp"}],"sz":[1465,760]},{"id":"6711CL1","n":"Overland 2.2 Turbo Diesel 4x4","p":319990.0,"y":"2027","motor":"2.2 Turbo Diesel","hyb":false,"diesel":true,"t":"Overland Diesel","chips":["Tração 4x4","7 lugares"],"sp":[["Potência","200","cv"],["Torque","45,9","kgfm"],["Câmbio · tração","AT9 · 4x4",""],["Lugares","7",""]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6711CL1_852.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6711CL1_642.webp"},{"n":"Prata Billet","roof":true,"h":"#a4a9ad","img":"car/6711CL1_474.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6711CL1_752.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6711CL1_107.webp"},{"n":"Slash Gold","roof":true,"h":"#bcae95","img":"car/6711CL1_362.webp"}],"sz":[1465,760]},{"id":"6711DV1","n":"Blackhawk Hurricane 4x4","p":329990.0,"y":"2027","motor":"Hurricane 2.0 Turbo Flex","hyb":false,"diesel":false,"t":"Blackhawk","chips":["Tração 4x4","7 lugares"],"sp":[["Potência","272","cv"],["Torque","40,8","kgfm"],["Câmbio · tração","AT9 · 4x4",""],["Lugares","7",""]],"c":[{"n":"Preto Carbon","roof":false,"h":"#151515","img":"car/6711DV1_852.webp"},{"n":"Azul Jazz","roof":true,"h":"#1c3364","img":"car/6711DV1_752.webp"},{"n":"Cinza Granite","roof":true,"h":"#5f6062","img":"car/6711DV1_642.webp"},{"n":"Sting Gray","roof":true,"h":"#7d818a","img":"car/6711DV1_264.webp"},{"n":"Branco Polar","roof":true,"h":"#f1f1ee","img":"car/6711DV1_107.webp"}],"sz":[1465,760]}],"side":"car/commander_lado.webp","sideSz":[1700,685],"featVer":"Blackhawk Hurricane 4x4","featCor":"Azul Jazz","featHex":"#1c3364"},{"id":"wrangler","n":"Wrangler","tag":"A lenda 4x4. Onde a estrada acaba, ele começa.","v":[{"id":"685G398","n":"Rubicon 4x4","p":529990.0,"y":"2026","motor":"2.0 Turbo Gasolina","hyb":false,"diesel":false,"t":"Rubicon","chips":["Tração 4x4","Trail Rated"],"sp":[["Potência","272","cv"],["Torque","40,8","kgfm"],["Câmbio · tração","AT8 · 4x4",""],["Altura do solo","268","mm"]],"c":[{"n":"Branco","roof":false,"h":"#f1f1ee","img":"car/685G398_PW7.webp"},{"n":"Preto","roof":false,"h":"#151515","img":"car/685G398_PX8.webp"},{"n":"Vermelho Firecracker","roof":false,"h":"#c8141c","img":"car/685G398_PRC.webp"},{"n":"Granite Crystal","roof":false,"h":"#3e4245","img":"car/685G398_PAU.webp"},{"n":"Anvil","roof":false,"h":"#5c6569","img":"car/685G398_PDS.webp"},{"n":"Azul Hydro","roof":false,"h":"#2f6c82","img":"car/685G398_PBJ.webp"},{"n":"Verde 41","roof":false,"h":"#565b34","img":"car/685G398_PJ5.webp"}],"sz":[973,537]}],"side":"car/wrangler_lado.webp","sideSz":[1133,463],"featVer":"Rubicon 4x4","featCor":"Vermelho Firecracker","featHex":"#c8141c"},{"id":"gladiator","n":"Gladiator","tag":"A picape com o DNA do Wrangler.","v":[{"id":"55924Y6","n":"Rubicon","p":529990.0,"y":"2026","motor":"3.6 V6 Gasolina","hyb":false,"diesel":false,"t":"Rubicon","chips":["Tração 4x4","Trail Rated"],"sp":[["Potência","284","cv"],["Torque","35,4","kgfm"],["Câmbio · tração","AT8 · 4x4",""],["Reboque","3.138","kg"]],"c":[{"n":"Vermelho Firecracker","roof":false,"h":"#c8141c","img":"car/55924Y6_PRC.webp"},{"n":"Branco","roof":false,"h":"#f1f1ee","img":"car/55924Y6_PW7.webp"},{"n":"Preto","roof":false,"h":"#151515","img":"car/55924Y6_PX8.webp"},{"n":"Granite Crystal","roof":false,"h":"#3e4245","img":"car/55924Y6_PAU.webp"},{"n":"Hydro Blue","roof":false,"h":"#2f6c82","img":"car/55924Y6_PBJ.webp"},{"n":"Verde 41","roof":false,"h":"#565b34","img":"car/55924Y6_822.webp"},{"n":"Anvil","roof":false,"h":"#5c6569","img":"car/55924Y6_PDS.webp"}],"sz":[999,494]}],"side":"car/gladiator_lado.webp","sideSz":[1178,406],"featVer":"Rubicon","featCor":"Hydro Blue","featHex":"#2f6c82"}],"acessorios":[{"nome":"Suporte de bicicleta para engate (2 bikes)","modelos":"Avenger · Renegade · Compass · Commander","desc":"Leve as bikes com segurança e o porta-malas livre para a bagagem.","img":"acessorios/bike-engate.webp"},{"nome":"Engate reboque","modelos":"Avenger · Renegade · Compass · Commander","desc":"Carretinha, barco ou reboque: o engate original, sem adaptação.","img":"acessorios/engate.webp"},{"nome":"Protetor de cárter","modelos":"Avenger · Renegade · Compass · Commander","desc":"Proteção extra para o motor no asfalto ruim e na estrada de chão.","img":"acessorios/carter.webp"},{"nome":"Tapete bandeja para assoalho","modelos":"Avenger · Renegade · Compass · Commander","desc":"Bordas elevadas que seguram barro, água e areia longe do carpete.","img":"acessorios/tapete-bandeja.webp"},{"nome":"Friso lateral pintado","modelos":"Avenger · Renegade · Compass · Commander","desc":"Nas cores da linha: protege as portas de batidas leves e valoriza o visual.","img":"acessorios/friso.webp"},{"nome":"Parafuso antifurto para as rodas","modelos":"Avenger · Renegade · Compass · Commander","desc":"Mais tranquilidade para as suas rodas, em qualquer lugar.","img":"acessorios/antifurto.webp"},{"nome":"Tapete de porta-malas","modelos":"Avenger · Renegade · Compass · Commander","desc":"Feito sob medida: protege o porta-malas e é fácil de lavar.","img":"acessorios/tapete-pmalas.webp"},{"nome":"Tapete de borracha","modelos":"Avenger · Renegade · Compass","desc":"Resistente e fácil de limpar, ideal para o dia a dia, a chuva e o barro.","img":"acessorios/tapete-borracha.webp"}],"loja":{"nome":"Felice Jeep · Passo Fundo","cidade":"Passo Fundo · RS","fone":"(54) 3581-3030","endereco":"Av. Brasil Oeste, 2958 · Boqueirão · Passo Fundo/RS","site":"felicejeep.com.br","qrTexto":"Aponte a câmera e veja ofertas, seminovos e agende seu test drive.","servicos":["Test drive","Avaliação do seu usado","Financiamento","Consórcio Jeep"]},"qr":"<svg viewBox=\"0 0 330 330\" xmlns=\"http://www.w3.org/2000/svg\" width=\"330\" height=\"330\" class=\"segno\"><path transform=\"scale(10)\" class=\"qrline\" stroke=\"#0d0f10\" d=\"M0 0.5h7m5 0h1m6 0h3m1 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m5 0h1m2 0h1m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m5 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m2 0h1m3 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h4m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h3m3 0h2m1 0h2m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h3m1 0h1m1 0h1m1 0h1m1 0h6m-24 1h1m1 0h5m2 0h1m3 0h2m1 0h4m2 0h1m1 0h1m1 0h5m-31 1h1m1 0h1m4 0h1m2 0h1m2 0h1m2 0h5m2 0h1m2 0h2m1 0h2m1 0h1m-31 1h3m1 0h4m3 0h3m1 0h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h2m-32 1h2m2 0h1m2 0h3m1 0h1m1 0h1m3 0h2m1 0h2m1 0h1m1 0h1m2 0h3m-28 1h1m1 0h8m1 0h3m3 0h1m1 0h4m1 0h3m1 0h2m-33 1h4m8 0h1m2 0h1m1 0h2m4 0h1m1 0h2m4 0h2m-30 1h1m1 0h2m1 0h4m1 0h5m2 0h3m2 0h3m1 0h3m-31 1h1m1 0h2m10 0h1m2 0h1m2 0h1m3 0h3m1 0h2m-29 1h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m4 0h4m1 0h2m3 0h1m-33 1h1m1 0h2m4 0h1m1 0h2m4 0h1m1 0h4m1 0h5m1 0h2m1 0h1m-32 1h8m1 0h1m2 0h3m2 0h1m2 0h2m4 0h2m1 0h2m-32 1h1m1 0h2m1 0h1m1 0h2m2 0h1m4 0h1m2 0h1m1 0h1m1 0h1m1 0h7m-30 1h7m2 0h1m6 0h2m2 0h1m1 0h2m2 0h2m1 0h1m-32 1h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h3m3 0h1m2 0h4m3 0h1m1 0h1m-33 1h1m1 0h1m1 0h1m1 0h1m1 0h3m6 0h3m1 0h1m3 0h1m3 0h1m1 0h1m-32 1h1m2 0h1m3 0h1m2 0h1m1 0h2m2 0h1m2 0h5m1 0h2m1 0h3m-31 1h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h7m-21 1h1m1 0h2m5 0h4m2 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h1m2 0h1m2 0h3m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m3 0h2m1 0h4m1 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m4 0h1m4 0h1m2 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h2m2 0h1m1 0h1m1 0h1m2 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h3m5 0h5m1 0h2m-31 1h1m5 0h1m3 0h1m1 0h1m1 0h2m5 0h2m5 0h1m1 0h1m-31 1h7m1 0h4m2 0h2m1 0h1m4 0h6m3 0h1\"/><\/svg>\n","precoData":"dez/2026"};</script>
+<script>
+(function(){
+'use strict';
+var D=window.DADOS, IMG=window.__IMG||null, ACC=D.acessorios||[], LOJA=D.loja;
+var q={};location.search.replace(/^\?/,'').split('&').forEach(function(p){if(!p)return;var a=p.split('=');q[decodeURIComponent(a[0])]=a.length>1?decodeURIComponent(a[1]):'1'});
+var SHOW_PRICE=q.preco!=='0', T={intro:6.2,first:6.4,color:+q.cor||4.2,accIntro:5,acc:+q.acessorio||7.5,end:12};
+function $(id){return document.getElementById(id)}
+function src(p){return IMG?IMG[p]:'resources/'+p}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function brl(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+var stage=$('stage');
+function fit(){var w=window.innerWidth,h=window.innerHeight,s=Math.min(w/1920,h/1080);
+ stage.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')'}
+window.addEventListener('resize',fit);fit();
+Array.prototype.forEach.call(document.querySelectorAll('[data-logo]'),function(e){e.src=src('logo.svg')});
+$('city').textContent=LOJA.cidade;
+$('legal').textContent='Imagens ilustrativas.'+(SHOW_PRICE?' Preços públicos sugeridos pela Jeep ('+D.precoData+'), sujeitos a alteração sem aviso prévio.':'')+' Consulte condições na loja.';
+function tick(){var d=new Date();$('clk').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+tick();setInterval(tick,5000);
+
+/* ---------- roteiro ---------- */
+var models=D.models;
+if(q.modelo){var f=models.filter(function(m){return m.id===q.modelo});if(f.length)models=f}
+var steps=[];
+models.forEach(function(m,mi){
+ steps.push({k:'intro',m:m,mi:mi,dur:T.intro});
+ m.v.forEach(function(v){v.c.forEach(function(c,ci){steps.push({k:'car',m:m,mi:mi,v:v,c:c,ci:ci,dur:ci?T.color:T.first})})});
+});
+if(ACC.length&&!q.modelo){steps.push({k:'accIntro',dur:T.accIntro});ACC.forEach(function(a,ai){steps.push({k:'acc',a:a,ai:ai,dur:T.acc})})}
+if(!q.modelo)steps.push({k:'end',dur:T.end});
+var COL=ACC.filter(function(a){return a.img}).slice(0,4).map(function(a){return a.img});
+function imgsOf(s){return s.k==='car'?[s.c.img]:s.k==='intro'?[s.m.side]:s.k==='acc'&&s.a.img?[s.a.img]:s.k==='accIntro'?COL:[]}
+
+/* nav */
+var navItems=models.map(function(m){return m.n}).concat(ACC.length&&!q.modelo?['Acessórios']:[]);
+$('nav').innerHTML=navItems.map(function(n){return '<span>'+esc(n)+'</span>'}).join('');
+function navOn(i){Array.prototype.forEach.call($('nav').children,function(e,j){e.className=j===i?'on':''})}
+
+/* ---------- imagens: pré-carregar e decodificar ---------- */
+var cache={},order=[];
+function load(p){
+ if(cache[p])return cache[p];
+ var im=new Image();
+ var pr=new Promise(function(res,rej){
+  im.onload=function(){var d=im.decode?im.decode():null;if(d&&d.then)d.then(function(){res(im)},function(){res(im)});else res(im)};
+  im.onerror=function(){rej(new Error(p))};
+ });
+ im.src=src(p);cache[p]=pr;order.push(p);
+ pr.catch(function(){delete cache[p]});
+ while(order.length>14){var o=order.shift();if(o!==p)delete cache[o]}
+ return pr;
+}
+function ready(s){var l=imgsOf(s);if(!l.length)return Promise.resolve([]);
+ return Promise.race([Promise.all(l.map(load)),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},15000)})])}
+
+/* ---------- carro ---------- */
+var slots=[$('s0'),$('s1')],cur=0;
+function fill(slot,im,box,sz){
+ var k=Math.min(box.w/sz[0],box.h/sz[1],1.3),w=Math.round(sz[0]*k),h=Math.round(sz[1]*k);
+ slot.style.left=Math.round(box.x+(box.w-w)/2)+'px';slot.style.top=(box.y+box.h-h)+'px';slot.style.width=w+'px';slot.style.height=h+'px';
+ slot.innerHTML='';
+ var shd=document.createElement('div');shd.className='shd';
+ var a=im.cloneNode(),b=im.cloneNode();a.className='car';b.className='ref';a.alt=b.alt='';
+ a.style.width=b.style.width=w+'px';a.style.height=b.style.height=h+'px';
+ slot.appendChild(shd);slot.appendChild(b);slot.appendChild(a);
+}
+var BOX_CAR={x:690,y:196,w:1170,h:612},BOX_SIDE={x:700,y:430,w:1160,h:380};
+function cls(el,c){el.className='slot '+c}
+function reflow(el){return el.offsetWidth}
+function showCar(im,sz,box,mode){
+ var nx=slots[1-cur],old=slots[cur];
+ clearTimeout(nx._t);clearTimeout(old._t);
+ fill(nx,im,box,sz);
+ old.style.zIndex=1;nx.style.zIndex=2;
+ if(mode==='fade'&&old._vis){
+  cls(nx,'');reflow(nx);cls(nx,'fadein');
+  old._t=setTimeout(function(){old.style.zIndex=0;cls(old,'');old._vis=false},1400);
+ }else{
+  if(old._vis){cls(old,'exit');old._vis=false}
+  var g=mode==='glide';cls(nx,g?'glide0':'enter0');reflow(nx);
+  nx._t=setTimeout(function(){cls(nx,g?'glide':'enter')},g?250:180);
+ }
+ nx._vis=true;cur=1-cur;
+}
+function hideCars(){slots.forEach(function(s){clearTimeout(s._t);if(s._vis){cls(s,'fadeout');s._vis=false}})}
+
+/* ---------- tinta ambiente ---------- */
+var tints=[$('t0'),$('t1')],ti=0,lastTint='';
+function rgb(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function tint(hex){
+ if(hex===lastTint)return;lastTint=hex;
+ var c=rgb(hex),l=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255,col;
+ if(l<0.12)col='rgba(150,162,176,.15)';else if(l>0.85)col='rgba(235,238,240,.20)';else{var sat=(Math.max.apply(null,c)-Math.min.apply(null,c))/255;col='rgba('+c.join(',')+','+(sat>0.5?.30:l<0.3?.55:.40)+')'}
+ var n=tints[1-ti];
+ n.style.background='radial-gradient(ellipse 48% 52% at 64% 56%,'+col+' 0%,rgba(0,0,0,0) 72%)';
+ n.className='tint on';tints[ti].className='tint';ti=1-ti;
+}
+
+/* ---------- fantasma (nome ao fundo) ---------- */
+var ghost=$('ghost'),ghostTxt='';
+function ghostSet(t){
+ if(t===ghostTxt){ghost.className='ghost'+(t?'':' off');return}
+ ghostTxt=t;ghost.className='ghost off';
+ setTimeout(function(){if(ghostTxt===t){ghost.textContent=t;ghost.className='ghost'+(t?'':' off')}},900);
+}
+
+/* ---------- painéis ---------- */
+var panelsEl=$('panels'),panel=null;
+function newPanel(html){
+ if(panel){var p=panel;p.className='panel out';setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},700)}
+ panel=document.createElement('div');panel.className='panel';panel.innerHTML=html;panelsEl.appendChild(panel);return panel;
+}
+function d(ms,x){return ' style="animation-delay:'+ms+'ms'+(x?';'+x:'')+'"'}
+function fitTitle(el,maxW,lines,start,min){var f=start;el.style.fontSize=f+'px';
+ if(maxW)el.style.width=maxW+'px';
+ while(f>min&&(el.scrollWidth>el.clientWidth+1||el.offsetHeight>f*0.92*lines+8)){f-=4;el.style.fontSize=f+'px'}}
+
+/* barra de cores */
+var cbar=$('cbar'),cn=$('cn'),ct=$('ct'),sw=$('sw'),swV=null;
+function swatchBg(c){return c.roof?'linear-gradient(180deg,#111 0,#111 40%,'+c.h+' 40%)':c.h}
+function colors(s,newVer){
+ if(newVer||swV!==s.v){
+  swV=s.v;
+  sw.innerHTML=s.v.c.map(function(c,i){return '<i class="rv" style="background:'+swatchBg(c)+';animation-delay:'+(500+i*70)+'ms"></i>'}).join('');
+ }
+ Array.prototype.forEach.call(sw.children,function(e,i){e.className=(i===s.ci?'on':'')+(newVer?' rv':'')});
+ cbar.className='cbar';
+ if(cn.textContent!==s.c.n||newVer){
+  cn.className='swap';ct.className='hide';
+  setTimeout(function(){cn.textContent=s.c.n;cn.className='';ct.className=s.c.roof?'':'hide'},newVer?450:360);
+ }
+}
+
+/* ---------- cenas ---------- */
+function sceneIntro(s){
+ var m=s.m,min=Math.min.apply(null,m.v.map(function(v){return v.p}));
+ var letters=m.n.split('').map(function(ch,i){return '<span style="animation-delay:'+(150+i*55)+'ms">'+esc(ch)+'</span>'}).join('');
+ newPanel(
+  '<div class="abs" style="left:104px;top:168px"><div class="idx rv"'+d(80)+'><b>'+('0'+(s.mi+1)).slice(-2)+'</b> / '+('0'+models.length).slice(-2)+' &nbsp;·&nbsp; LINHA JEEP</div>'+
+  '<div class="big">'+letters+'</div></div>'+
+  '<div class="abs" style="left:110px;top:520px">'+
+   '<div class="tag rv"'+d(650)+'>'+esc(m.tag)+'</div>'+
+   '<div class="vlist rv"'+d(900)+'>'+m.v.map(function(v){return '<span>'+esc(v.t)+'</span>'}).join('')+'</div>'+
+   (SHOW_PRICE?'<div class="from rv"'+d(1150)+'>'+(m.v.length>1?m.v.length+' versões · a partir de':'a partir de')+'<b>R$ '+brl(min)+'</b></div>':
+     '<div class="from rv"'+d(1150)+'>'+(m.v.length>1?m.v.length+' versões':'Versão única')+'</div>')+
+  '</div>');
+ var big=panel.querySelector('.big');fitTitle(big,1720,1,290,150);
+ cbar.className='cbar off';ghostSet('');navOn(s.mi);
+}
+function sceneCar(s,prev){
+ var m=s.m,v=s.v,newVer=!(prev&&prev.k==='car'&&prev.v===v);
+ if(newVer){
+  newPanel(
+   '<div class="abs" style="left:110px;top:200px;width:640px">'+
+    '<div class="eyebrow rv"'+d(150)+'>Jeep '+esc(m.n)+'</div>'+
+    '<div class="ttl rv"'+d(250)+'>'+esc(v.t)+'</div>'+
+    '<div class="motor rv"'+d(380)+'>'+esc(v.motor)+'</div>'+
+    '<div class="chips rv"'+d(480)+'>'+v.chips.map(function(c,i){return '<span class="chip'+(i===0?' y':'')+'">'+esc(c)+'</span>'}).join('')+'</div>'+
+    '<div class="specs">'+v.sp.map(function(x,i){return '<div class="spec rv"'+d(560+i*90)+'><b>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</b><span>'+esc(x[0])+'</span></div>'}).join('')+'</div>'+
+    (SHOW_PRICE?'<div class="price rv"'+d(950)+'><span>Preço público sugerido · '+esc(v.y)+'</span><b><small>R$</small>'+brl(v.p)+'</b></div>':'<div class="price rv"'+d(950)+'><span>Ano-modelo '+esc(v.y)+'</span></div>')+
+   '</div>');
+  fitTitle(panel.querySelector('.ttl'),600,2,150,76);
+  if(!v.chips.length)panel.querySelector('.chips').style.display='none';
+ }
+ colors(s,newVer);ghostSet(m.n);navOn(s.mi);tint(s.c.h);
+}
+function sceneAccIntro(){
+ newPanel('<div class="abs" style="left:110px;top:300px"><div class="eyebrow rv"'+d(100)+'>Pós-venda Felice</div>'+
+  '<div class="big" style="font-size:210px;margin-top:10px">'+'Acessórios'.split('').map(function(c,i){return '<span style="animation-delay:'+(200+i*50)+'ms">'+c+'</span>'}).join('')+'</div>'+
+  '<div class="tag rv"'+d(800,'width:820px;margin-top:44px')+'>Originais Jeep, feitos sob medida e instalados aqui na Felice. Pergunte como incluir no financiamento do seu Jeep.</div></div>'+
+  '<div class="abs" style="left:1080px;top:250px;width:780px">'+COL.map(function(p,i){return '<div class="cell rv"'+d(400+i*140,'left:'+(i%2*400)+'px;top:'+(Math.floor(i/2)*290+(i%2?60:0))+'px')+'><img src="'+src(p)+'" alt=""></div>'}).join('')+'</div>');
+ cbar.className='cbar off';ghostSet('');navOn(models.length);tint('#8a7a55');hideCars();
+}
+function sceneAcc(s){
+ var a=s.a;
+ newPanel('<div class="acard rv"'+d(80)+'>'+(a.img?'<img src="'+src(a.img)+'" alt="">':'')+'</div>'+
+  '<div class="abs" style="left:1190px;top:236px">'+
+   '<div class="eyebrow rv"'+d(250)+'>Acessório original · '+(s.ai+1)+'/'+ACC.length+'</div>'+
+   '<div class="aname rv"'+d(350)+'>'+esc(a.nome)+'</div>'+
+   (a.modelos?'<div class="afor rv"'+d(480)+'><span>Disponível para</span><b'+(a.todos?' class="y"':'')+'>'+esc(a.modelos)+'</b></div>':'')+
+   (a.desc?'<div class="adesc rv"'+d(580)+'>'+esc(a.desc)+'</div>':'')+
+   (SHOW_PRICE&&a.preco?'<div class="price rv"'+d(700,'margin-top:36px')+'><span>'+(a.precoLabel||'Preço')+'</span><b><small>R$</small>'+brl(a.preco)+'</b></div>':'')+
+  '</div>');
+ fitTitle(panel.querySelector('.aname'),660,3,88,56);
+ cbar.className='cbar off';ghostSet('');navOn(models.length);hideCars();
+}
+function sceneEnd(){
+ newPanel('<div class="abs" style="left:110px;top:200px;width:1100px">'+
+  '<div class="eyebrow rv"'+d(100)+'>'+esc(LOJA.nome)+'</div>'+
+  '<div class="ttl rv"'+d(220,'font-size:132px;width:1080px')+'>Seu próximo Jeep está aqui.</div>'+
+  '<div class="svc">'+LOJA.servicos.map(function(x,i){return '<span class="rv"'+d(500+i*90)+'>'+esc(x)+'</span>'}).join('')+'</div>'+
+  '<div class="addr rv"'+d(900)+'><b>'+esc(LOJA.fone)+'</b><br>'+esc(LOJA.endereco)+'</div></div>'+
+  '<div class="qr rv"'+d(700)+'>'+D.qr+'<p>'+esc(LOJA.qrTexto)+'</p><small>'+esc(LOJA.site)+'</small></div>');
+ cbar.className='cbar off';ghostSet('');navOn(-1);tint('#6d6250');hideCars();
+}
+
+/* ---------- motor do roteiro ---------- */
+var idx=0,prev=null,timer=null,paused=!!q.pausa,fails=0,booted=false,t0=Date.now(),pb=$('pb');
+function progress(dur){
+ pb.style.transition='none';pb.style.transform='scaleX(0)';reflow(pb);
+ pb.style.transition='transform '+dur+'s linear';pb.style.transform='scaleX(1)';
+}
+function render(s,ims){
+ if(s.k==='intro'){sceneIntro(s);tint(s.m.featHex);showCar(ims[0],s.m.sideSz,BOX_SIDE,'glide')}
+ else if(s.k==='car'){var same=prev&&prev.k==='car'&&prev.v===s.v;sceneCar(s,prev);showCar(ims[0],s.v.sz,BOX_CAR,same?'fade':'enter')}
+ else if(s.k==='accIntro')sceneAccIntro();
+ else if(s.k==='acc')sceneAcc(s);
+ else sceneEnd();
+}
+function go(i){
+ clearTimeout(timer);
+ i=(i+steps.length)%steps.length;idx=i;
+ var s=steps[i];
+ ready(s).then(function(ims){
+  if(idx!==i)return;
+  fails=0;
+  if(!booted){booted=true;$('boot').className='off';setTimeout(function(){$('hint').className='off'},7000)}
+  render(s,ims);prev=s;
+  if(q.debug)console.log('passo',i,s.k,s.m&&s.m.n,s.v&&s.v.t,s.c&&s.c.n);
+  for(var k=1;k<=4;k++)imgsOf(steps[(i+k)%steps.length]).forEach(function(p){load(p).catch(function(){})});
+  if(paused){pb.style.transition='none';pb.style.transform='scaleX(0)';return}
+  progress(s.dur);
+  timer=setTimeout(function(){
+   if(i===steps.length-1&&Date.now()-t0>6*3600*1000){location.reload();return}
+   go(i+1)},s.dur*1000);
+ },function(){
+  if(idx!==i)return;
+  fails++;timer=setTimeout(function(){go(i+1)},fails>steps.length?20000:200);
+ });
+}
+document.addEventListener('keydown',function(e){
+ var k=e.keyCode;
+ if(k===39||k===34){paused=false;go(idx+1)}
+ else if(k===37||k===33){paused=false;go(idx-1)}
+ else if(k===32||k===19||k===179){paused=!paused;if(!paused)go(idx+1);else{clearTimeout(timer);pb.style.transition='none'}}
+ else fs();
+});
+function fs(){var el=document.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(r&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{var p=r.call(el);if(p&&p.catch)p.catch(function(){})}catch(e){}}
+ $('hint').className='off';}
+document.addEventListener('click',fs);
+/* manter a tela ligada */
+var lock=null;function wake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){lock=l},function(){})}catch(e){}}
+document.addEventListener('visibilitychange',wake);wake();
+/* início: espera as fontes */
+var start=+q.passo||0;
+var fr=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+Promise.race([fr,new Promise(function(r){setTimeout(r,2500)})]).then(function(){go(start)});
+window.__painel={steps:steps,go:go,pause:function(){paused=true;clearTimeout(timer)}};
+})();
+</script>
+</body>
+</html>
